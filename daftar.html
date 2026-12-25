@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulir Pendaftaran Peserta Didik Baru — Al-Muhtarom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/tokens.css?v=6.0.0">
+  <link rel="stylesheet" href="./css/portal.css?v=6.0.0">
+  <link rel="stylesheet" href="./css/app.css?v=6.0.0">
+</head>
+<body>
+  <div class="container" style="max-width:740px;padding-block:28px 64px">
+    <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px">
+      <a class="pub-brand" href="./index.html"><span class="ring-mark" aria-hidden="true"></span><span>Al-Muhtarom</span></a>
+      <a class="btn btn-sm" href="./index.html">Kembali ke Beranda</a>
+    </header>
+    <div id="rekrutRoot" class="card dash-stack">
+      <h2>Formulir Pendaftaran Peserta Didik Baru</h2>
+      <p class="small muted">Memuat status periode pendaftaran…</p>
+    </div>
+  </div>
+  <div id="toast-wrap" aria-live="polite"></div>
+  <script src="./js/config.js?v=6.0.0"></script>
+  <script src="./js/ikon.js?v=6.0.0"></script>
+  <script src="./js/qr.js?v=6.0.0"></script>
+  <script>
+  (function () {
+    'use strict';
+    var root = document.getElementById('rekrutRoot');
+    var GAS = (window.APP_CONFIG || {}).GAS_API_URL || '';
+    var DRAFT_KEY = 'alm_rekrut_draft_v6';
+    var fotoData = '';
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function post(action, payload) {
+      return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, payload: payload || {} }) })
+        .then(function (r) { return r.json(); });
+    }
+    function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch (e) { return {}; } }
+    function saveDraft(o) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(o)); } catch (e) {} }
+
+    function renderForm(info) {
+      if (!info.buka) {
+        root.innerHTML = '<h2>Pendaftaran sedang ditutup</h2><p class="muted">' + esc(info.info || 'Silakan hubungi Tata Usaha untuk jadwal gelombang berikutnya.') + '</p><a class="btn btn-primary" href="./index.html">Kembali ke Beranda</a>';
+        return;
+      }
+      var d = loadDraft();
+      var unitOpts = (info.units || []).filter(function (u) { return u.buka; }).map(function (u) {
+        return '<option value="' + esc(u.id) + '" ' + (d.unitId === u.id ? 'selected' : '') + '>' + esc(u.kode + ' — ' + u.nama + ' (' + u.rentangUsia + ')') + '</option>';
+      }).join('');
+      var opt2 = '<option value="">Tidak ada pilihan kedua</option>' + unitOpts;
+      root.innerHTML =
+        '<div><h1>Pendaftaran <span class="accent">Murid Baru</span></h1><p class="small muted" style="margin-top:6px">' + esc(info.info || '') + '</p></div>' +
+        '<form id="frmRekrut" class="dash-stack" novalidate>' +
+          '<input type="text" name="situs" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
+          '<div class="field"><label for="rkFoto">Pas foto calon murid (JPEG/PNG, maks 2 MB)</label><input class="input" id="rkFoto" type="file" accept="image/jpeg,image/png"><div id="rkFotoPrev"></div></div>' +
+          '<div class="form-grid cols-2">' +
+            '<div class="field"><label for="rkUnit">Pilihan unit pertama *</label><select class="select" id="rkUnit" required>' + unitOpts + '</select></div>' +
+            '<div class="field"><label for="rkUnit2">Pilihan unit alternatif</label><select class="select" id="rkUnit2">' + opt2 + '</select></div>' +
+            '<div class="field"><label for="rkNama">Nama lengkap anak *</label><input class="input" id="rkNama" required value="' + esc(d.namaAnak) + '"></div>' +
+            '<div class="field"><label for="rkNik">NIK anak (16 digit)</label><input class="input" id="rkNik" inputmode="numeric" maxlength="16" value="' + esc(d.nikAnak) + '"></div>' +
+            '<div class="field"><label for="rkTgl">Tanggal lahir anak *</label><input class="input" id="rkTgl" type="date" required value="' + esc(d.tanggalLahir) + '"></div>' +
+            '<div class="field"><label for="rkJk">Jenis kelamin</label><select class="select" id="rkJk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>' +
+          '</div>' +
+          '<div class="form-grid cols-2">' +
+            '<div class="field"><label for="rkWali">Nama wali / orang tua *</label><input class="input" id="rkWali" required value="' + esc(d.namaWali) + '"></div>' +
+            '<div class="field"><label for="rkWa">Nomor WhatsApp aktif *</label><input class="input" id="rkWa" inputmode="tel" placeholder="081234567890" required value="' + esc(d.noWaWali) + '"></div>' +
+            '<div class="field"><label for="rkEmail">Email aktif (untuk cek status) *</label><input class="input" id="rkEmail" type="email" required value="' + esc(d.emailWali) + '"></div>' +
+            '<div class="field"><label for="rkAsal">Asal TK / RA / sekolah sebelumnya</label><input class="input" id="rkAsal" value="' + esc(d.asalSekolah) + '"></div>' +
+          '</div>' +
+          '<div class="field"><label for="rkAlamat">Alamat lengkap</label><textarea class="textarea" id="rkAlamat">' + esc(d.alamat) + '</textarea></div>' +
+          '<label class="check-row"><input type="checkbox" id="rkSetuju"><span>Saya menyatakan data benar dan menyetujui kebijakan privasi Yayasan Al-Muhtarom.</span></label>' +
+          '<div id="rkErr" class="field-err hidden" role="alert"></div>' +
+          '<div class="btn-row"><button type="submit" class="btn btn-primary" id="rkSubmit">Kirim Pendaftaran</button><span class="xs muted">Draf tersimpan otomatis di perangkat ini.</span></div>' +
+        '</form>';
+
+      var form = document.getElementById('frmRekrut');
+      form.addEventListener('input', function () {
+        saveDraft({
+          unitId: form.rkUnit.value, namaAnak: form.rkNama.value, nikAnak: form.rkNik.value,
+          tanggalLahir: form.rkTgl.value, namaWali: form.rkWali.value, noWaWali: form.rkWa.value,
+          emailWali: form.rkEmail.value, asalSekolah: form.rkAsal.value, alamat: form.rkAlamat.value
+        });
+      });
+      document.getElementById('rkFoto').addEventListener('change', function (ev) {
+        var f = ev.target.files[0]; if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function (e) {
+          var img = new Image();
+          img.onload = function () {
+            var scale = Math.min(1, 640 / Math.max(img.width, img.height));
+            var cv = document.createElement('canvas'); cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            fotoData = cv.toDataURL('image/jpeg', 0.85);
+            document.getElementById('rkFotoPrev').innerHTML = '<img src="' + fotoData + '" alt="Pratinjau foto" style="width:96px;height:120px;object-fit:cover;border-radius:10px;margin-top:8px">';
+          };
+          img.src = e.target.result;
+        };
+        rd.readAsDataURL(f);
+      });
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var err = document.getElementById('rkErr'); err.classList.add('hidden');
+        var btn = document.getElementById('rkSubmit'); btn.disabled = true; btn.textContent = 'Mengirim…';
+        var payload = {
+          situs: form.situs.value,
+          reqIdClient: d.reqIdClient || ('rk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)),
+          unitId: form.rkUnit.value, unitId2: form.rkUnit2.value,
+          namaAnak: form.rkNama.value.trim(), nikAnak: form.rkNik.value.trim(),
+          tanggalLahir: form.rkTgl.value, jenisKelamin: form.rkJk.value,
+          namaWali: form.rkWali.value.trim(), noWaWali: form.rkWa.value.trim(),
+          emailWali: form.rkEmail.value.trim(), asalSekolah: form.rkAsal.value.trim(),
+          alamat: form.rkAlamat.value.trim(), foto: fotoData, setujuPrivasi: form.rkSetuju.checked
+        };
+        post('rekrut.daftar', payload).then(function (res) {
+          if (!res.ok) {
+            err.textContent = res.message || 'Periksa kembali isian formulir.';
+            err.classList.remove('hidden');
+            btn.disabled = false; btn.textContent = 'Kirim Pendaftaran';
+            return;
+          }
+          localStorage.removeItem(DRAFT_KEY);
+          root.innerHTML =
+            '<div class="chip chip-ok" style="justify-self:start">Pendaftaran diterima sistem</div>' +
+            '<h2>Nomor: <span class="accent num">' + esc(res.data.noDaftar) + '</span></h2>' +
+            '<p class="small muted">Simpan nomor pendaftaran ini. Untuk memeriksa status selanjutnya, masuk dengan email <strong>' + esc(payload.emailWali) + '</strong> di portal utama.</p>' +
+            '<div id="qrBukti" style="padding:12px;background:#fff;border:1px solid var(--hairline);border-radius:14px;justify-self:start"></div>' +
+            '<div class="btn-row"><button type="button" class="btn btn-primary" onclick="window.print()">Cetak Bukti</button><a class="btn" href="./daftar.html">Daftarkan Saudara Lain</a><a class="btn" href="./index.html">Ke Beranda</a></div>';
+          window.QRLocal.renderInto(document.getElementById('qrBukti'), location.origin + '/verifikasi.html?k=' + encodeURIComponent(res.data.tokenBukti), 140);
+        }).catch(function () {
+          err.textContent = 'Koneksi terputus. Draf Anda tetap tersimpan — silakan klik Kirim lagi.';
+          err.classList.remove('hidden');
+          btn.disabled = false; btn.textContent = 'Coba lagi';
+        });
+      });
+    }
+
+    if (!GAS || /GANTI|XXXX/.test(GAS)) {
+      root.innerHTML = '<h2>Konfigurasi belum selesai</h2><p class="small muted">Isi <code>GAS_API_URL</code> pada berkas <code>js/config.js</code> terlebih dahulu.</p>';
+      return;
+    }
+    post('rekrut.info', {}).then(function (r) {
+      if (r.ok) renderForm(r.data);
+      else root.innerHTML = '<h2>Tidak dapat memuat formulir</h2><p class="small muted">' + esc(r.message) + '</p>';
+    }).catch(function () {
+      root.innerHTML = '<h2>Koneksi gagal</h2><p class="small muted">Periksa koneksi internet Anda lalu muat ulang halaman.</p>';
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verifikasi Dokumen Resmi — Al-Muhtarom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/tokens.css?v=6.0.0">
+  <link rel="stylesheet" href="./css/portal.css?v=6.0.0">
+  <link rel="stylesheet" href="./css/app.css?v=6.0.0">
+</head>
+<body>
+  <div class="container" style="max-width:620px;padding-block:40px 64px">
+    <header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+      <a class="pub-brand" href="./index.html"><span class="ring-mark" aria-hidden="true"></span><span>Al-Muhtarom</span></a>
+      <a class="btn btn-sm" href="./index.html">Beranda</a>
+    </header>
+    <div class="card dash-stack">
+      <div>
+        <h1>Verifikasi <span class="accent">Dokumen</span></h1>
+        <p class="small muted" style="margin-top:6px">Masukkan kode verifikasi yang tertera pada rapor, laporan resmi, atau bukti PMB. Pemeriksaan publik tidak menampilkan nama anak, nilai, atau tautan unduh.</p>
+      </div>
+      <form id="frmVer" class="btn-row" style="align-items:stretch">
+        <input class="input" id="inKode" placeholder="Contoh: A1B2C3D4E5F67890" style="flex:1;min-width:200px" required>
+        <button type="submit" class="btn btn-primary">Periksa</button>
+      </form>
+      <div id="verOut"></div>
+    </div>
+  </div>
+  <script src="./js/config.js?v=6.0.0"></script>
+  <script>
+  (function () {
+    var GAS = (window.APP_CONFIG || {}).GAS_API_URL || '';
+    var out = document.getElementById('verOut'), inp = document.getElementById('inKode');
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function cek(kode) {
+      out.innerHTML = '<p class="small muted">Memeriksa keabsahan dokumen…</p>';
+      fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'verifikasi.cek', payload: { kode: kode } }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          var d = res.data || {};
+          var cls = d.status === 'sah' ? 'chip-ok' : (d.status === 'diganti' ? 'chip-primary' : 'chip-err');
+          var label = d.status === 'sah' ? 'Sah' : (d.status === 'diganti' ? 'Diganti versi baru' : (d.status === 'dicabut' ? 'Dicabut' : 'Tidak ditemukan'));
+          out.innerHTML = '<div class="card-tray dash-stack" style="gap:10px">' +
+            '<span class="chip ' + cls + '" style="justify-self:start">' + esc(label) + '</span>' +
+            '<p class="small"><strong>' + esc(d.pesan || res.message) + '</strong></p>' +
+            (d.nomor ? '<div class="small muted">Jenis: ' + esc(d.jenis) + ' · Nomor: <span class="num">' + esc(d.nomor) + '</span> · Versi: ' + esc(d.versi) + ' · Unit: ' + esc(d.unit) + ' · Pejabat: ' + esc(d.penandatanganJabatan) + '</div>' : '') +
+          '</div>';
+        })
+        .catch(function () { out.innerHTML = '<p class="field-err">Tidak dapat menghubungi server verifikasi.</p>'; });
+    }
+    document.getElementById('frmVer').addEventListener('submit', function (e) { e.preventDefault(); cek(inp.value.trim()); });
+    var m = location.search.match(/[?&]k=([^&]+)/);
+    if (m) { inp.value = decodeURIComponent(m[1]); cek(inp.value); }
+  })();
+  </script>
+</body>
+</html>

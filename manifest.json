@@ -1,0 +1,9 @@
+{
+  "name": "Portal Yayasan Al-Muhtarom",
+  "short_name": "Al-Muhtarom",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FCFCFE",
+  "theme_color": "#1257E3",
+  "lang": "id"
+}

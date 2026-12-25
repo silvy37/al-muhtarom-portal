@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portal resmi Yayasan Pendidikan Islam Al-Muhtarom (KB, PAUD, RA, dan MI). Informasi sekolah, penerimaan murid baru, kehadiran, dan rapor.">
+  <meta name="theme-color" content="#1257E3">
+  <title>Al-Muhtarom — Sistem Informasi Yayasan dan Sekolah</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/tokens.css?v=6.0.0">
+  <link rel="stylesheet" href="./css/portal.css?v=6.0.0">
+  <link rel="stylesheet" href="./css/app.css?v=6.0.0">
+</head>
+<body>
+  <a class="skip-link" href="#page-root">Lewati ke isi</a>
+  <div id="top-progress" aria-hidden="true"><i></i></div>
+  <div id="shell-header">
+    <header class="pub-header over-sky">
+      <nav class="pub-nav" aria-label="Navigasi Utama">
+        <a class="pub-brand" href="#/beranda"><span class="ring-mark" aria-hidden="true"></span><span>Al-Muhtarom</span></a>
+        <div class="pub-links">
+          <a href="#/beranda">Beranda</a>
+          <a href="#/unit">Unit</a>
+          <a href="#/profil">Profil</a>
+          <a href="#/agenda">Agenda</a>
+          <a href="#/berita">Berita</a>
+          <a href="#/kontak">Kontak</a>
+          <a href="#/masuk">Masuk</a>
+        </div>
+        <div class="pub-actions">
+          <a class="btn btn-primary btn-cta pub-cta-desktop" href="#/pmb-daftar"><span>Daftar Murid Baru</span></a>
+        </div>
+      </nav>
+    </header>
+  </div>
+
+  <!-- Isi utama tampil langsung bahkan tanpa JavaScript (PRD §7.4 #12, SC-008) -->
+  <main id="page-root" tabindex="-1">
+    <section class="hero-sky-wrap">
+      <div class="hero-sky-bg" aria-hidden="true"><div class="sky-grid"></div><div class="sky-scrim"></div></div>
+      <div class="container hero-inner">
+        <div class="hero-pill">Selamat Datang di Al-Muhtarom</div>
+        <h1 class="hero-title">Empat Jenjang,<br>Satu Yayasan</h1>
+        <p class="hero-lead">KB, PAUD, RA, dan MI. Satu portal untuk mengenal sekolah, mendaftar, dan mengikuti perkembangan anak.</p>
+        <div class="hero-btns">
+          <a class="btn btn-ink" href="#/pmb-daftar"><span>Daftar Murid Baru</span></a>
+          <a class="btn btn-white" href="#/unit">Lihat Unit</a>
+        </div>
+      </div>
+    </section>
+    <section class="pub-section container">
+      <div class="sec-head">
+        <h2>Jelajahi <span class="accent">unit pendidikan</span></h2>
+        <p>Empat jenjang terpadu di bawah naungan Yayasan Pendidikan Islam Al-Muhtarom.</p>
+      </div>
+      <div class="unit-grid">
+        <div class="unit-tray"><div class="unit-card-in"><h3>Kelompok Bermain (KB)</h3><p class="small muted">Usia 2–3 tahun · Stimulasi dini dan pembiasaan adab.</p></div></div>
+        <div class="unit-tray"><div class="unit-card-in"><h3>PAUD Terpadu</h3><p class="small muted">Usia 3–4 tahun · Kemandirian dan karakter Islami.</p></div></div>
+        <div class="unit-tray"><div class="unit-card-in"><h3>Raudhatul Athfal (RA)</h3><p class="small muted">Usia 4–6 tahun · Hafalan surat pendek dan kesiapan sekolah.</p></div></div>
+        <div class="unit-tray"><div class="unit-card-in"><h3>Madrasah Ibtidaiyah (MI)</h3><p class="small muted">Usia 6–12 tahun · Akademik terpadu dan tahfiz.</p></div></div>
+      </div>
+      <p class="small muted" style="margin-top:24px">Tautan cepat tanpa JavaScript: <a href="./daftar.html">Formulir Pendaftaran Publik</a> · <a href="./verifikasi.html">Verifikasi Dokumen Resmi</a></p>
+    </section>
+  </main>
+
+  <div id="toast-wrap" aria-live="polite"></div>
+
+  <script defer src="./js/config.js?v=6.0.0"></script>
+  <script defer src="./js/ikon.js?v=6.0.0"></script>
+  <script defer src="./js/qr.js?v=6.0.0"></script>
+  <script defer src="./js/core.js?v=6.0.0"></script>
+  <script defer src="./js/app.js?v=6.0.0"></script>
+  <script defer src="./js/pages/portal.js?v=6.0.0"></script>
+  <script defer src="./js/pages/pmb.js?v=6.0.0"></script>
+  <script defer src="./js/pages/dashboards.js?v=6.0.0"></script>
+  <script defer src="./js/pages/akademik.js?v=6.0.0"></script>
+  <script defer src="./js/pages/cbt.js?v=6.0.0"></script>
+  <script defer src="./js/pages/scan.js?v=6.0.0"></script>
+  <script defer src="./js/pages/studio.js?v=6.0.0"></script>
+  <script defer src="./js/pages/akses.js?v=6.0.0"></script>
+  <script defer src="./js/pages/notif-crm.js?v=6.0.0"></script>
+  <script defer src="./js/pages/pengaturan.js?v=6.0.0"></script>
+</body>
+</html>
